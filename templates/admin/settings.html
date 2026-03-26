@@ -1,0 +1,104 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron">
+    <div class="container">
+        <h1>Chat</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-3">
+            <ul id="config-sidebar" class="nav nav-pills flex-column">
+
+                <li class="nav-item">
+                    <a class="nav-link rounded-0 py-1 active" href="#providers" role="tab" data-toggle="tab">
+                        Providers
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link rounded-0 py-1" href="#models" role="tab" data-toggle="tab">
+                        Models
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link rounded-0 py-1" href="#contacts" role="tab" data-toggle="tab">
+                        Contacts
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+
+        <div class="col-md-9">
+            <div class="tab-content">
+
+                <div role="tabpanel" class="tab-pane active" id="providers">
+                    <h5>Chat Providers</h5>
+                    <small class="form-text text-muted mb-3">
+                        Configure AI chat providers (e.g., Dummy, Ollama)
+                    </small>
+                    <div id="provider-list-container" class="py-3">
+                    </div>
+                    <div class="row">
+                        <div class="col text-center">
+                            <button id="add-provider-btn" class="btn btn-sm btn-success btn-outlined" type="button">
+                                Add New Provider
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div role="tabpanel" class="tab-pane" id="models">
+                    <h5>Chat Models</h5>
+                    <small class="form-text text-muted mb-3">
+                        Configure AI models associated with your providers
+                    </small>
+                    <div id="model-list-container" class="py-3">
+                    </div>
+                    <div class="row">
+                        <div class="col text-center">
+                            <button id="add-model-btn" class="btn btn-sm btn-success btn-outlined" type="button">
+                                Add New Model
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div role="tabpanel" class="tab-pane" id="contacts">
+                    <h5>Chat Contacts</h5>
+                    <small class="form-text text-muted mb-3">
+                        Configure chat contacts that users can interact with
+                    </small>
+                    <div id="contact-list-container" class="py-3">
+                    </div>
+                    <div class="row">
+                        <div class="col text-center">
+                            <button id="add-contact-btn" class="btn btn-sm btn-success btn-outlined" type="button">
+                                Add New Contact
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script>
+        // expose ENTITIES config for the admin page
+        window.CHAT_ENTITIES = ['provider', 'model', 'contact'];
+    </script>
+
+    <script src="{{ url_for('chat.static', filename='common.js') }}"></script>
+    <script src="{{ url_for('chat.static', filename='admin/config.js') }}"></script>
+    <script src="{{ url_for('chat.static', filename='admin/widgets.js') }}"></script>
+    <script src="{{ url_for('chat.static', filename='admin/manager.js') }}"></script>
+{% endblock %}

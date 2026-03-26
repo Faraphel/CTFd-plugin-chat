@@ -1,0 +1,83 @@
+{% extends "page.html" %}
+
+{% block content %}
+  <div class="jumbotron">
+    <div class="container">
+      <h1>{% trans %}Chat{% endtrans %}</h1>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="row">
+        <div class="col-md-2">
+          <div class="nav flex-column nav-pills" role="tablist">
+            {% for contact in contacts %}
+                <button class="nav-link {% if contact == current_contact %}active{% endif %}"
+                        data-bs-toggle="pill"
+                        role="tab"
+                        onclick="window.location.href='{{ url_for('chat.route_contact', id=contact.id) }}'">
+                    <img src="{{ url_for('chat.static', filename='assets/default-avatar.svg') if not contact.avatar else '/files/' + contact.avatar.location }}"
+                         alt="{{ contact.name }}'s image"
+                         class="plugin-contact-icon me-1" />
+                    {{ contact.name }}
+                </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="col-md-10">
+          <div class="tab-content" id="v-pills-tabContent">
+
+              <div class="d-flex align-items-center mb-2">
+                  <img src="{{ url_for('chat.static', filename='assets/default-avatar.svg') if not current_contact.avatar else '/files/' + current_contact.avatar.location }}"
+                       alt="{{ current_contact.name }}'s image"
+                       class="plugin-contact-icon-lg me-2" />
+                  <div>
+                      <span class="d-block"><b>{{ current_contact.name }}</b></span>
+                      <span class="text-muted small">{{ current_contact.description }}</span>
+                  </div>
+              </div>
+
+              <hr/>
+
+              <div id="plugin-conversation" class="plugin-conversation" data-conversation-id="{{ conversation.id }}">
+              </div>
+
+              <hr/>
+
+              <div class="d-flex gap-2">
+                  <textarea id="plugin-input-content" class="form-control" rows="2" placeholder="Type your message here..."></textarea>
+                  <div class="d-flex flex-column gap-2">
+                      <button id="plugin-input-send" class="btn btn-primary">Send</button>
+                      <button id="plugin-input-reset" class="btn btn-outline-danger">Reset</button>
+                  </div>
+              </div>
+          </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('chat.static', filename='user/conversation.css') }}"/>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    <script src="{{ url_for('chat.static', filename='common.js') }}"></script>
+    <script src="{{ url_for('chat.static', filename='user/conversation.js') }}"></script>
+
+    <script>
+        {# populate the conversation with the messages #}
+        (async () => {
+            const manager = new ConversationManager();
+            {% for message in conversation.messages %}
+                await manager.addMessage(
+                    {{ message.role.name|tojson }},
+                    {{ message.content|tojson }}
+                );
+            {% endfor %}
+            manager.scrollToBottom();
+        })();
+    </script>
+{% endblock %}
